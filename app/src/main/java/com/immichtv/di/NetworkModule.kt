@@ -23,6 +23,7 @@ import com.immichtv.data.remote.AuthInterceptor
 import com.immichtv.data.remote.CertPins
 import com.immichtv.data.remote.HostSelectionInterceptor
 import com.immichtv.data.remote.ImmichApi
+import com.immichtv.data.remote.ImmichJson
 import com.immichtv.data.remote.PinningHostnameVerifier
 import com.immichtv.data.remote.PinningTrustManager
 import com.immichtv.data.remote.ReadOnlyInterceptor
@@ -49,11 +50,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        coerceInputValues = true
-        explicitNulls = false // omit null request fields (e.g. search filters) instead of sending null
-    }
+    fun provideJson(): Json = ImmichJson
 
     /**
      * The ONE OkHttp client shared by Retrofit, Coil, and (later) the ExoPlayer data source

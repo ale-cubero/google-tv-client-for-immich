@@ -1,0 +1,46 @@
+{
+  "total": 3,
+  "hidden": 1,
+  "hasNextPage": false,
+  "people": [
+    {
+      "id": "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8a9b",
+      "name": "Ana",
+      "birthDate": null,
+      "thumbnailPath": "/thumbs/p1.jpeg",
+      "isHidden": false,
+      "isFavorite": false,
+      "color": "#5f8f6a",
+      "updatedAt": "2026-11-30T08:00:00.000Z",
+      "otherPeople": [],
+      "sharedBy": [],
+      "sharedWith": []
+    },
+    {
+      "id": "6f7a8b9c-0d1e-4f2a-9b4c-5d6e7f8a9b0c",
+      "name": null,
+      "birthDate": null,
+      "thumbnailPath": null,
+      "isHidden": false,
+      "isFavorite": false,
+      "color": "#5f8f6a",
+      "updatedAt": "2026-11-30T08:00:00.000Z",
+      "otherPeople": [],
+      "sharedBy": [],
+      "sharedWith": []
+    },
+    {
+      "id": "1e2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+      "name": "",
+      "birthDate": null,
+      "thumbnailPath": "",
+      "isHidden": false,
+      "isFavorite": false,
+      "color": "#5f8f6a",
+      "updatedAt": "2026-11-30T08:00:00.000Z",
+      "otherPeople": [],
+      "sharedBy": [],
+      "sharedWith": []
+    }
+  ]
+}
