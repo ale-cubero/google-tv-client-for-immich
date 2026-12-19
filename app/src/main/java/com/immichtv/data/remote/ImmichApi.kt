@@ -32,6 +32,10 @@ interface ImmichApi {
     @GET("api/server/ping")
     suspend fun ping(): PingDto
 
+    // Picks the search request shape (structured filter + cursor on Immich ≥ 4). Needs no permission.
+    @GET("api/server/version")
+    suspend fun getServerVersion(): ServerVersionDto
+
     @POST("api/auth/validateToken")
     suspend fun validateToken(): ValidateTokenDto
 
@@ -56,8 +60,13 @@ interface ImmichApi {
 
     // `for` selects the day whose "on this day" memories to return (else the server returns
     // memories for every day). Value is a bare ISO date, e.g. 2026-07-12 — Immich 3.x rejects a datetime.
+    // `type` keeps out Immich 4's birthday memories, whose `data.year` is the person's birth year,
+    // not the year the photos were taken (the rail would title them "35 years ago").
     @GET("api/memories")
-    suspend fun getMemories(@Query("for") forDate: String): List<MemoryDto>
+    suspend fun getMemories(
+        @Query("for") forDate: String,
+        @Query("type") type: String = "on_this_day",
+    ): List<MemoryDto>
 
     @GET("api/people")
     suspend fun getPeople(@Query("size") size: Int = 200): PeopleResponseDto

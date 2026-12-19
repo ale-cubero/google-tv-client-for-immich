@@ -70,16 +70,57 @@ data class PersonDto(
     val thumbnailPath: String = "",
 )
 
+/**
+ * `POST /api/search/metadata` body. Two request shapes, never mixed (Immich ≥ 4 rejects a request
+ * that combines them):
+ *  - Immich ≥ 4: [filter] + [cursor] (`nextCursor` from the previous page). This is the only shape
+ *    that pages by cursor.
+ *  - Older servers: the flat fields ([type], [personIds], [city], [visibility]) + [page]. Deprecated
+ *    since Immich 3.2; a 3.0/3.1 server would silently drop an unknown [filter] and return the
+ *    whole library, which is why the repository picks the shape from the server's version.
+ * Every field is null by default and nulls are omitted (`explicitNulls = false`); [size] has no
+ * default so it is always sent.
+ */
 @Serializable
 data class SearchMetadataRequest(
+    val size: Int,
+    val filter: SearchFilterDto? = null,
+    val cursor: String? = null,
     val type: String? = null,
     val personIds: List<String>? = null,
     val city: String? = null, // filter by geographic place (Immich "Places")
     // "timeline" = only normally-visible assets; excludes hidden Motion Photo video clips
     // (Samsung/Apple/Google live photos), which have no thumbnails of their own.
     val visibility: String? = null,
-    val size: Int = 100,
-    val page: Int = 1,
+    val page: Int? = null,
+)
+
+/**
+ * Immich ≥ 4 structured search filter (`SearchFilter` in the API). Only the conditions the app uses
+ * are declared; the server rejects unknown keys here, so names must match the API exactly.
+ */
+@Serializable
+data class SearchFilterDto(
+    val type: ValueFilterDto? = null,
+    val personIds: IdsFilterDto? = null,
+    val city: ValueFilterDto? = null,
+    val visibility: ValueFilterDto? = null,
+)
+
+/** `{"eq": value}` — an exact-match condition on an enum or string field. */
+@Serializable
+data class ValueFilterDto(val eq: String)
+
+/** `{"all": [ids]}` — assets linked to every listed id (same meaning as the old flat `personIds`). */
+@Serializable
+data class IdsFilterDto(val all: List<String>)
+
+/** `GET /api/server/version` — used to pick the search request shape. */
+@Serializable
+data class ServerVersionDto(
+    val major: Int = 0,
+    val minor: Int = 0,
+    val patch: Int = 0,
 )
 
 /**
@@ -100,21 +141,31 @@ data class ExploreItemDto(
 
 /**
  * Immich smart (CLIP) search — semantic "context" search + object/scene recognition. Same response
- * shape as metadata search. `visibility="timeline"` excludes hidden Motion Photo video clips.
+ * shape as metadata search, and the same two request shapes (see [SearchMetadataRequest]): [filter]
+ * on Immich ≥ 4, flat [visibility] on older servers. `visibility = timeline` excludes hidden Motion
+ * Photo video clips.
  */
 @Serializable
 data class SmartSearchRequest(
     val query: String,
-    val visibility: String? = "timeline",
-    val size: Int = 100,
-    val page: Int = 1,
+    val size: Int,
+    val filter: SearchFilterDto? = null,
+    val visibility: String? = null,
 )
 
 @Serializable
 data class SearchResponseDto(val assets: SearchAssetsDto = SearchAssetsDto())
 
+/**
+ * One page of search results. Immich ≥ 4 (structured requests) sets [nextCursor] while more
+ * results remain; older servers (flat requests) set [nextPage] instead. Both are null on the last page.
+ */
 @Serializable
-data class SearchAssetsDto(val items: List<AssetDto> = emptyList())
+data class SearchAssetsDto(
+    val items: List<AssetDto> = emptyList(),
+    val nextCursor: String? = null,
+    val nextPage: String? = null,
+)
 
 @Serializable
 data class AssetDetailDto(
