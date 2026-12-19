@@ -48,7 +48,7 @@ This app picks per video: landscape and upright videos keep full HDR, and only r
 You'll need:
 
 - A **Google TV or Android TV** device running Android 8.0 or newer (developed on a Google TV Streamer 4K).
-- An **Immich server** the TV can reach — Immich **v4.x** or **v3.x**.
+- An **Immich server** the TV can reach — Immich **v4.x** (needs app version 1.52 or later) or **v3.x**.
 - A **computer on the same network** with Android's free [platform-tools](https://developer.android.com/tools/releases/platform-tools) installed (this provides the `adb` command).
 - The app's **APK file** — download `immich-tv-<version>.apk` from the [latest release](https://github.com/ale-cubero/google-tv-client-for-immich/releases/latest).
 
