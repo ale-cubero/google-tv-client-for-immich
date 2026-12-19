@@ -8,6 +8,7 @@ fixtures (and so which DTOs) a server upgrade affects:
     pip install jsonschema==4.26.0
     python3 scripts/check_immich_fixtures.py --ref v4.0.0          # a tag or branch of immich-app/immich
     python3 scripts/check_immich_fixtures.py --spec path/to/immich-openapi-specs.json
+    python3 scripts/check_immich_fixtures.py --ref v4.0.0 --dir /tmp/immich-live  # captured responses
 
 Needs an OpenAPI 3.1 spec (Immich v4 or later).
 """
@@ -61,7 +62,10 @@ def main() -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--ref", help="immich-app/immich tag or branch, e.g. v4.0.0")
     source.add_argument("--spec", type=Path, help="local immich-openapi-specs.json")
+    parser.add_argument("--dir", type=Path, default=FIXTURES,
+                        help="folder of responses to check (default: the test fixtures)")
     args = parser.parse_args()
+    folder = args.dir
 
     if args.spec:
         spec = json.loads(args.spec.read_text())
@@ -73,13 +77,16 @@ def main() -> int:
     registry = Registry().with_resource("urn:immich", Resource.from_contents(spec, default_specification=DRAFT202012))
     schemas = spec["components"]["schemas"]
 
-    unlisted = sorted(p.name for p in FIXTURES.glob("*.json") if p.name not in SCHEMAS)
+    unlisted = sorted(p.name for p in folder.glob("*.json") if p.name not in SCHEMAS)
     if unlisted:
         print(f"Fixtures with no schema mapping in {Path(__file__).name}: {', '.join(unlisted)}")
         return 1
 
     failures = 0
     for name, schema_name in SCHEMAS.items():
+        if not (folder / name).exists():
+            print(f"skip {name}: not in {folder}")
+            continue
         base = schema_name.removesuffix("[]")
         if base != "string" and base not in schemas:
             print(f"FAIL {name}: schema {base} no longer exists")
@@ -87,7 +94,7 @@ def main() -> int:
             continue
         item = {"type": "string"} if base == "string" else {"$ref": f"urn:immich#/components/schemas/{base}"}
         schema = {"type": "array", "items": item} if schema_name.endswith("[]") else item
-        errors = list(Draft202012Validator(schema, registry=registry).iter_errors(json.loads((FIXTURES / name).read_text())))
+        errors = list(Draft202012Validator(schema, registry=registry).iter_errors(json.loads((folder / name).read_text())))
         if errors:
             failures += 1
             print(f"FAIL {name} ({schema_name})")

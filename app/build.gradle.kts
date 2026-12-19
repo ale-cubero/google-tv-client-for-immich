@@ -61,6 +61,17 @@ android {
         compose = true
         buildConfig = true
     }
+    lint {
+        // Issues that predate CI are recorded here; any new lint error fails the build.
+        // Regenerate after fixing old issues: ./gradlew updateLintBaseline
+        baseline = file("lint-baseline.xml")
+    }
+}
+
+// Optional: also decode responses captured from a real server (scripts/capture_immich_responses.py):
+// ./gradlew testDebugUnitTest -Pimmich.responses.dir=/path/to/responses
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("immich.responses.dir").orNull?.let { systemProperty("immich.responses.dir", it) }
 }
 
 dependencies {
