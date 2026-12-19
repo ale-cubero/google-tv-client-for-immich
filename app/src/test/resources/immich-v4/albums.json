@@ -1,0 +1,59 @@
+[
+  {
+    "id": "7a8b9c0d-1e2f-4a3b-8c5d-6e7f8a9b0c1d",
+    "albumName": "Summer 2025",
+    "description": null,
+    "albumThumbnailAssetId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "assetCount": 128,
+    "albumUsers": [
+      {
+        "role": "editor",
+        "user": {
+          "id": "8f2c6a1e-3b4d-4e5f-9a6b-7c8d9e0f1a2b",
+          "email": "owner@example.com",
+          "name": "Owner",
+          "avatarColor": "primary",
+          "profileImagePath": null,
+          "profileChangedAt": "2026-01-02T10:00:00.000Z"
+        }
+      }
+    ],
+    "createdAt": "2025-08-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "hasSharedLink": false,
+    "isActivityEnabled": true,
+    "isPinned": true,
+    "shared": false,
+    "order": "desc",
+    "startDate": "2025-07-01T08:00:00.000Z",
+    "endDate": "2025-08-31T20:00:00.000Z",
+    "lastModifiedAssetTimestamp": "2025-09-01T10:00:00.000Z",
+    "contributorCounts": []
+  },
+  {
+    "id": "8b9c0d1e-2f3a-4b4c-9d6e-7f8a9b0c1d2e",
+    "albumName": "",
+    "description": "",
+    "albumThumbnailAssetId": null,
+    "assetCount": 0,
+    "albumUsers": [
+      {
+        "role": "editor",
+        "user": {
+          "id": "8f2c6a1e-3b4d-4e5f-9a6b-7c8d9e0f1a2b",
+          "email": "owner@example.com",
+          "name": "Owner",
+          "avatarColor": "primary",
+          "profileImagePath": null,
+          "profileChangedAt": "2026-01-02T10:00:00.000Z"
+        }
+      }
+    ],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z",
+    "hasSharedLink": false,
+    "isActivityEnabled": false,
+    "isPinned": false,
+    "shared": false
+  }
+]
