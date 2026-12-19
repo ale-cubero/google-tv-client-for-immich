@@ -1,0 +1,87 @@
+{
+  "id": [
+    "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+    "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"
+  ],
+  "isImage": [
+    true,
+    false,
+    true
+  ],
+  "livePhotoVideoId": [
+    null,
+    null,
+    "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f8a"
+  ],
+  "duration": [
+    null,
+    154000,
+    null
+  ],
+  "ownerId": [
+    "8f2c6a1e-3b4d-4e5f-9a6b-7c8d9e0f1a2b",
+    "8f2c6a1e-3b4d-4e5f-9a6b-7c8d9e0f1a2b",
+    "8f2c6a1e-3b4d-4e5f-9a6b-7c8d9e0f1a2b"
+  ],
+  "isFavorite": [
+    false,
+    true,
+    false
+  ],
+  "isTrashed": [
+    false,
+    false,
+    false
+  ],
+  "visibility": [
+    "timeline",
+    "timeline",
+    "timeline"
+  ],
+  "thumbhash": [
+    "1QcSHQRnh493V4dIh4eXh1h4kJUI",
+    null,
+    null
+  ],
+  "fileCreatedAt": [
+    "2025-07-12T14:20:05.123Z",
+    "2025-07-12T15:00:00.000Z",
+    "2025-07-13T07:00:00.000Z"
+  ],
+  "createdAt": [
+    "2025-07-12T18:01:44.502Z",
+    "2025-07-12T18:01:44.502Z",
+    "2025-07-12T18:01:44.502Z"
+  ],
+  "localOffsetHours": [
+    2.0,
+    2.0,
+    2.0
+  ],
+  "ratio": [
+    1.328125,
+    0.5625,
+    0.75
+  ],
+  "projectionType": [
+    null,
+    null,
+    null
+  ],
+  "city": [
+    "Madrid",
+    null,
+    null
+  ],
+  "country": [
+    "Spain",
+    null,
+    null
+  ],
+  "stack": [
+    null,
+    null,
+    null
+  ]
+}
