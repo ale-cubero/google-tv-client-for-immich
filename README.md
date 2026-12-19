@@ -48,7 +48,7 @@ This app picks per video: landscape and upright videos keep full HDR, and only r
 You'll need:
 
 - A **Google TV or Android TV** device running Android 8.0 or newer (developed on a Google TV Streamer 4K).
-- An **Immich server** the TV can reach — tested with Immich **v3.x**.
+- An **Immich server** the TV can reach — Immich **v4.x** or **v3.x**.
 - A **computer on the same network** with Android's free [platform-tools](https://developer.android.com/tools/releases/platform-tools) installed (this provides the `adb` command).
 - The app's **APK file** — download `immich-tv-<version>.apk` from the [latest release](https://github.com/ale-cubero/google-tv-client-for-immich/releases/latest).
 
@@ -128,7 +128,7 @@ The **Settings** button on Home has: change server, refresh, appearance (theme, 
 
 - **Can't connect** — check the URL opens in a browser on the same network, includes `https://` (or turn on *Allow unencrypted connection* for an `http://` server), and that the API key hasn't been deleted in Immich.
 - **"Secure connection failed" after it worked before** — your server's certificate probably changed (for example, a renewed self-signed certificate). Open **Settings → Change server** and select **Connect** to review and trust the new one.
-- **A section says "Couldn't load this section"** — press **Retry**. If it keeps failing, the API key may lack read permission for that area, or the server version may be unsupported (the app targets Immich v3.x).
+- **A section says "Couldn't load this section"** — press **Retry**. If it keeps failing, the API key may lack read permission for that area, or the server version may be unsupported (the app targets Immich v4.x and v3.x).
 - **"On this day" is missing** — that's normal on days your library has no memories.
 - **Smart search finds nothing** — smart search needs machine learning enabled on your Immich server.
 - **A video won't play** — the app plays whatever the server sends. If Immich's video transcoding is turned off, your device may not support that video's codec; turning transcoding on in Immich's video settings usually fixes it.
@@ -137,7 +137,7 @@ The **Settings** button on Home has: change server, refresh, appearance (theme, 
 
 ## Read-only and private by design
 
-- **Can't modify your server.** No upload, delete, favorite or edit. A network-level guard (`ReadOnlyInterceptor`, unit-tested) blocks every request except reads (`GET`/`HEAD`) and two known read-only `POST`s (token validation, metadata search). Pair it with a read-only API key for defense in depth.
+- **Can't modify your server.** No upload, delete, favorite or edit. A network-level guard (`ReadOnlyInterceptor`, unit-tested) blocks every request except reads (`GET`/`HEAD`) and three known read-only `POST`s (token validation, metadata search, smart search). Pair it with a read-only API key for defense in depth.
 - **No blanket certificate bypass.** A self-signed certificate is trusted only after you approve its fingerprint, and only that exact certificate, from that server.
 - **Your API key is protected.** It's encrypted at rest with a non-exportable Android Keystore AES-GCM key, sent only to your server's own address (never across redirects), masked on screen, redacted from logs, and excluded from device backups.
 

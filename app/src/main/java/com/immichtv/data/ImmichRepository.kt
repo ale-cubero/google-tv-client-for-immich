@@ -20,10 +20,14 @@ package com.immichtv.data
 import com.immichtv.data.prefs.SettingsRepository
 import com.immichtv.data.remote.AssetDto
 import com.immichtv.data.remote.ExifDto
+import com.immichtv.data.remote.IdsFilterDto
 import com.immichtv.data.remote.ImmichApi
+import com.immichtv.data.remote.SearchAssetsDto
+import com.immichtv.data.remote.SearchFilterDto
 import com.immichtv.data.remote.SearchMetadataRequest
 import com.immichtv.data.remote.SmartSearchRequest
 import com.immichtv.data.remote.TimeBucketAssetsDto
+import com.immichtv.data.remote.ValueFilterDto
 import com.immichtv.domain.Album
 import com.immichtv.domain.AlbumContent
 import com.immichtv.domain.Asset
@@ -113,20 +117,21 @@ class ImmichRepository @Inject constructor(
 
     /** Most recent real videos for the Videos rail (excludes hidden Motion Photo clips). */
     suspend fun getVideos(limit: Int = 40): List<Asset> =
-        api.searchMetadata(
-            SearchMetadataRequest(type = "VIDEO", visibility = "timeline", size = limit),
-        ).assets.items.map { it.toDomain() }
+        searchMetadata(AssetQuery(type = "VIDEO"), limit).map { it.toDomain() }
 
     /** All of one person's normally-visible assets (excludes hidden Motion Photo clips). */
     suspend fun getPersonAssets(personId: String): List<Asset> =
-        api.searchMetadata(
-            SearchMetadataRequest(personIds = listOf(personId), visibility = "timeline", size = 1000),
-        ).assets.items.map { it.toDomain() }
+        searchMetadata(AssetQuery(personId = personId), MAX_COLLECTION_ASSETS).map { it.toDomain() }
 
     /** Immich smart (CLIP) search: semantic "context" search + object/scene recognition. */
-    suspend fun searchSmart(query: String, limit: Int = 100): List<Asset> =
-        api.searchSmart(SmartSearchRequest(query = query.trim(), size = limit))
-            .assets.items.map { it.toDomain() }
+    suspend fun searchSmart(query: String, limit: Int = 100): List<Asset> {
+        val request = if (usesStructuredSearch()) {
+            SmartSearchRequest(query = query.trim(), size = limit, filter = AssetQuery().toFilter())
+        } else {
+            SmartSearchRequest(query = query.trim(), size = limit, visibility = TIMELINE)
+        }
+        return api.searchSmart(request).assets.items.map { it.toDomain() }
+    }
 
     /**
      * Geographic places (cities) for the Places rail. Uses `search/suggestions?type=city`, which
@@ -149,9 +154,7 @@ class ImmichRepository @Inject constructor(
     /** A representative thumbnail for one city (its newest normally-visible asset), or "" if none. */
     suspend fun getPlaceThumbnail(city: String): String {
         val id = runCatching {
-            api.searchMetadata(
-                SearchMetadataRequest(city = city, visibility = "timeline", size = 1),
-            ).assets.items.firstOrNull()?.id
+            searchMetadata(AssetQuery(city = city), limit = 1).firstOrNull()?.id
         }.getOrNull()
         return id?.let(::thumbnailUrl).orEmpty()
     }
@@ -168,9 +171,65 @@ class ImmichRepository @Inject constructor(
 
     /** All normally-visible assets taken in one city. */
     suspend fun getPlaceAssets(city: String): List<Asset> =
-        api.searchMetadata(
-            SearchMetadataRequest(city = city, visibility = "timeline", size = 1000),
-        ).assets.items.map { it.toDomain() }
+        searchMetadata(AssetQuery(city = city), MAX_COLLECTION_ASSETS).map { it.toDomain() }
+
+    /**
+     * What a metadata search looks for. Always limited to normally-visible ("timeline") assets, which
+     * excludes hidden Motion Photo clips.
+     */
+    private data class AssetQuery(
+        val type: String? = null,
+        val personId: String? = null,
+        val city: String? = null,
+    ) {
+        fun toFilter() = SearchFilterDto(
+            type = type?.let(::ValueFilterDto),
+            personIds = personId?.let { IdsFilterDto(all = listOf(it)) },
+            city = city?.let(::ValueFilterDto),
+            visibility = ValueFilterDto(TIMELINE),
+        )
+
+        fun toFlatRequest(size: Int, page: Int) = SearchMetadataRequest(
+            size = size,
+            type = type,
+            personIds = personId?.let { listOf(it) },
+            city = city,
+            visibility = TIMELINE,
+            page = page,
+        )
+    }
+
+    /**
+     * Up to [limit] newest assets matching [query], fetched page by page: by cursor on Immich ≥ 4,
+     * by page number on older servers.
+     */
+    private suspend fun searchMetadata(query: AssetQuery, limit: Int): List<AssetDto> {
+        val structured = usesStructuredSearch()
+        return collectSearchPages(limit) { size, cursor, page ->
+            val request = if (structured) {
+                SearchMetadataRequest(size = size, filter = query.toFilter(), cursor = cursor)
+            } else {
+                query.toFlatRequest(size, page)
+            }
+            api.searchMetadata(request).assets
+        }
+    }
+
+    /** Server URL → whether it takes the Immich ≥ 4 search shape. Only successful checks are cached. */
+    @Volatile private var searchShape: Pair<String, Boolean>? = null
+
+    /**
+     * True when the server is Immich 4 or newer, so searches send a structured `filter` and page by
+     * `cursor`. Older servers get the flat fields: Immich 4 still accepts those, but a 3.0/3.1 server
+     * would silently ignore `filter` and return the whole library. If the version can't be read, the
+     * flat shape is used without caching the answer.
+     */
+    private suspend fun usesStructuredSearch(): Boolean {
+        val baseUrl = settings.snapshot.baseUrl
+        searchShape?.let { (url, structured) -> if (url == baseUrl) return structured }
+        val major = runCatching { api.getServerVersion().major }.getOrNull() ?: return false
+        return (major >= 4).also { searchShape = baseUrl to it }
+    }
 
     /** Full EXIF + people detail for the viewer's metadata panel. */
     suspend fun getAssetDetail(assetId: String): AssetDetail {
@@ -311,6 +370,37 @@ class ImmichRepository @Inject constructor(
         val base = settings.snapshot.baseUrl.toHttpUrlOrNull() ?: return ""
         return base.newBuilder().addPathSegments(path).query().build().toString()
     }
+}
+
+/** Most assets a Person or Place screen loads (the search API returns at most 1,000 per page). */
+internal const val MAX_COLLECTION_ASSETS = 10_000
+internal const val SEARCH_PAGE_SIZE = 1_000
+private const val TIMELINE = "timeline"
+
+/**
+ * Fetch search pages until [limit] items are collected or the server reports no more. [fetch] gets
+ * the page size (constant across pages, so page-number paging stays aligned), the previous page's
+ * `nextCursor` (null for the first page) and a 1-based page number; a server answers to one or the
+ * other.
+ */
+internal suspend fun collectSearchPages(
+    limit: Int,
+    fetch: suspend (size: Int, cursor: String?, page: Int) -> SearchAssetsDto,
+): List<AssetDto> {
+    if (limit <= 0) return emptyList()
+    val size = minOf(limit, SEARCH_PAGE_SIZE)
+    val items = ArrayList<AssetDto>()
+    var cursor: String? = null
+    var page = 1
+    while (items.size < limit) {
+        val result = fetch(size, cursor, page)
+        items += result.items
+        cursor = result.nextCursor
+        val hasMore = cursor != null || result.nextPage != null
+        if (!hasMore || result.items.isEmpty()) break
+        page++
+    }
+    return if (items.size > limit) items.subList(0, limit).toList() else items
 }
 
 /**
