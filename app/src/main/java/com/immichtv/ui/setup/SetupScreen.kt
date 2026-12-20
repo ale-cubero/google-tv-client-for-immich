@@ -193,6 +193,9 @@ fun SetupScreen(
         }
     }
 
+    // Start on the server field, but without the on-screen keyboard (fields only start editing on
+    // OK): an open keyboard captures the D-pad, so Back would be needed before the remote could
+    // reach Connect or Try the demo.
     androidx.compose.runtime.LaunchedEffect(Unit) { urlFocus.requestFocus() }
 }
 
@@ -331,6 +334,9 @@ private fun TvTextField(
     imeAction: ImeAction = ImeAction.Next,
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Read-only until OK is pressed on the field, so merely focusing it (on screen open, or while
+    // moving through the form) never pops the on-screen keyboard, which would capture the D-pad.
+    var editing by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val borderColor =
@@ -346,6 +352,8 @@ private fun TvTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
+            // Turning readOnly off while focused starts the input session (opens the keyboard).
+            readOnly = !editing,
             // Mask the API key so it isn't exposed on screen / in screenshots.
             visualTransformation = if (mask) PasswordVisualTransformation() else VisualTransformation.None,
             textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp),
@@ -362,12 +370,22 @@ private fun TvTextField(
             ),
             modifier = modifier
                 .fillMaxWidth()
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusChanged {
+                    focused = it.isFocused
+                    if (!it.isFocused) editing = false
+                }
                 // A focused BasicTextField swallows D-pad up/down on TV; explicitly release
                 // vertical focus so the remote can move between fields and the button.
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (event.key) {
+                        // OK starts editing; it also reopens the keyboard after Back dismissed it
+                        // (the field stays editable, so the text field itself wouldn't reshow it).
+                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                            editing = true
+                            keyboard?.show()
+                            true
+                        }
                         Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
                         Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
                         else -> false
