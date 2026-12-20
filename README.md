@@ -12,6 +12,14 @@ A native **Google TV / Android TV** app for browsing your self-hosted [Immich](h
 
 ![Home screen](docs/screenshots/home.png)
 
+## Why this exists
+
+I moved my photo library from Synology Photos to Immich, and later created this app, because Synology Photos' Android client didn't play my HDR videos properly: depending on their orientation, some showed up stretched and sideways.
+
+The root cause is an Android quirk. Phones record portrait video as landscape frames plus a "rotate 90°" flag. Of the two ways an Android app can display video, the one that keeps HDR intact can't apply that rotation, so portrait clips come out sideways and stretched. The one that can rotate always converts HDR down to washed-out SDR. A player that always uses the same method breaks either portrait videos or HDR.
+
+This app picks per video: landscape and upright videos keep full HDR, and only rotated clips take the rotating path, so they always appear upright. It reads the rotation from the video's own metadata, because some TV decoders, including the Google TV Streamer's, under-report it.
+
 ## Become a tester
 
 **Help get this app onto Google Play.** Before a new app can be published, Google requires 12 people to test it for 14 days in a row. It takes about two minutes to join, and you don't need your own Immich server: the app can sign in to Immich's public demo library.
@@ -80,14 +88,6 @@ Works with Immich **v4.x** and **v3.x**.
 ![Viewer with metadata panel](docs/screenshots/viewer-metadata.png)
 
 <sub>Screenshots taken against the public <a href="https://demo.immich.app">Immich demo library</a> — no personal data.</sub>
-
-## Why this exists
-
-I moved my photo library from Synology Photos to Immich, and later created this app, because Synology Photos' Android client didn't play my HDR videos properly: depending on their orientation, some showed up stretched and sideways.
-
-The root cause is an Android quirk. Phones record portrait video as landscape frames plus a "rotate 90°" flag. Of the two ways an Android app can display video, the one that keeps HDR intact can't apply that rotation, so portrait clips come out sideways and stretched. The one that can rotate always converts HDR down to washed-out SDR. A player that always uses the same method breaks either portrait videos or HDR.
-
-This app picks per video: landscape and upright videos keep full HDR, and only rotated clips take the rotating path, so they always appear upright. It reads the rotation from the video's own metadata, because some TV decoders, including the Google TV Streamer's, under-report it.
 
 ## Using the app
 
