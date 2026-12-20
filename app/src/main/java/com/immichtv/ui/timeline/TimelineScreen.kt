@@ -75,6 +75,7 @@ import com.immichtv.ui.common.CardFocus
 import com.immichtv.ui.common.EmptyState
 import com.immichtv.ui.common.ErrorState
 import com.immichtv.ui.common.LoadingState
+import com.immichtv.ui.common.rememberReturnFocus
 import com.immichtv.ui.theme.AppColors
 import com.immichtv.ui.theme.screenBackground
 import com.immichtv.domain.Asset
@@ -135,8 +136,7 @@ private fun TimelineContent(
     var enterCellKey by remember { mutableStateOf<String?>(null) }
     // The cell that opened the viewer, re-focused on return (replaces focusRestorer, which would
     // fight the scrubber-entry redirect above by restoring its own remembered cell instead).
-    val restoreCell = remember { FocusRequester() }
-    var restoreKey by remember { mutableStateOf<String?>(null) }
+    val returnFocus = rememberReturnFocus()
     // Pressing LEFT from a left-column cell jumps straight to the year scrubber (its current year),
     // so the rail is one press away instead of arrowing across the whole row.
     val yearRail = remember { FocusRequester() }
@@ -155,11 +155,6 @@ private fun TimelineContent(
             enterCellKey = null
         }
     }
-    // Returning from the viewer: put focus back on the cell it was opened from.
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-        if (restoreKey != null) scope.launch { runCatching { restoreCell.requestFocus() } }
-    }
-
     // When arriving from the viewer's "Go to this day", resolve the month bucket to land on.
     val targetBucket = remember(buckets) {
         viewModel.targetMonth.takeIf { it.isNotBlank() }
@@ -232,13 +227,12 @@ private fun TimelineContent(
                             val isTargetCell = targetBucket?.timeBucket == bucket.timeBucket &&
                                 viewModel.targetAssetId.isNotBlank() && asset?.id == viewModel.targetAssetId
                             val cellKey = "c:${bucket.timeBucket}:$i"
-                            val cellModifier = when {
+                            val cellModifier = returnFocus.modifierFor(cellKey).then(when {
                                 enterCellKey == cellKey -> Modifier.focusRequester(enterCell)
-                                restoreKey == cellKey -> Modifier.focusRequester(restoreCell)
                                 isTargetCell -> Modifier.focusRequester(targetCell)
                                 bucketIndex == 0 && i == 0 -> Modifier.focusRequester(firstCell)
                                 else -> Modifier
-                            }
+                            })
                                 // A full-span header resets each bucket to column 0, so cell i sits in
                                 // column i % COLUMNS; the left column redirects LEFT to the scrubber.
                                 .then(
@@ -252,7 +246,7 @@ private fun TimelineContent(
                                 asset = asset,
                                 modifier = cellModifier,
                                 onClick = {
-                                    restoreKey = cellKey
+                                    returnFocus.remember(cellKey)
                                     if (viewModel.prepareViewer(bucket.timeBucket, i)) onOpenViewer()
                                 },
                             )
@@ -274,6 +268,8 @@ private fun TimelineContent(
 
     if (targetBucket == null) {
         LaunchedEffect(Unit) {
+            // Back from the viewer: the screen was rebuilt, so return to the cell that opened it.
+            if (returnFocus.restore()) return@LaunchedEffect
             // First cell is a focusable placeholder even before its image loads.
             runCatching { firstCell.requestFocus() }
         }
@@ -281,6 +277,8 @@ private fun TimelineContent(
         // Arrived from "Go to this day": jump to the month, wait for it to load, then land on the
         // exact asset. Scrolling to the header makes the bucket visible so the ViewModel loads it.
         LaunchedEffect(targetBucket.timeBucket) {
+            // Back from a viewer opened here: stay on that cell instead of jumping to the target again.
+            if (returnFocus.restore()) return@LaunchedEffect
             runCatching { gridState.scrollToItem(targetBucket.flatIndex) }
             val idx = withTimeoutOrNull(6_000) {
                 snapshotFlow { viewModel.assetIndex(targetBucket.timeBucket, viewModel.targetAssetId) }

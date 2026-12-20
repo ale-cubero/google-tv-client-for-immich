@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -77,6 +78,8 @@ import com.immichtv.ui.common.CardFocus
 import com.immichtv.ui.common.EmptyState
 import com.immichtv.ui.common.ErrorState
 import com.immichtv.ui.common.LoadingState
+import com.immichtv.ui.common.ReturnFocus
+import com.immichtv.ui.common.rememberReturnFocus
 import com.immichtv.ui.theme.AppColors
 import com.immichtv.ui.theme.screenBackground
 
@@ -88,6 +91,7 @@ fun SearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val str = com.immichtv.ui.i18n.LocalStrings.current
     val fieldFocus = remember { FocusRequester() }
+    val returnFocus = rememberReturnFocus()
 
     Column(
         modifier = Modifier
@@ -116,6 +120,7 @@ fun SearchScreen(
                     } else {
                         ResultsGrid(
                             assets = s.assets,
+                            returnFocus = returnFocus,
                             onOpen = { index -> viewModel.prepareViewer(index); onOpenViewer() },
                         )
                     }
@@ -123,14 +128,18 @@ fun SearchScreen(
         }
     }
 
-    // Open the keyboard straight away so the user can type immediately.
-    LaunchedEffect(Unit) { runCatching { fieldFocus.requestFocus() } }
+    // Open the keyboard straight away so the user can type immediately, unless this is Back from the
+    // viewer (the screen is rebuilt then): return to the result that was opened instead.
+    LaunchedEffect(Unit) {
+        if (!returnFocus.restore()) runCatching { fieldFocus.requestFocus() }
+    }
 }
 
 /** D-pad-focusable single-line search box; the IME "search" action runs the query. */
 @Composable
 private fun SearchField(onSubmit: (String) -> Unit, modifier: Modifier = Modifier) {
-    var text by remember { mutableStateOf("") }
+    // Saveable so the query is still shown when the screen is rebuilt on Back from the viewer.
+    var text by rememberSaveable { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -190,7 +199,7 @@ private fun SearchField(onSubmit: (String) -> Unit, modifier: Modifier = Modifie
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun ResultsGrid(assets: List<Asset>, onOpen: (Int) -> Unit) {
+private fun ResultsGrid(assets: List<Asset>, returnFocus: ReturnFocus, onOpen: (Int) -> Unit) {
     val gridState = rememberLazyGridState()
     val firstCell = remember { FocusRequester() }
     Column {
@@ -210,10 +219,11 @@ private fun ResultsGrid(assets: List<Asset>, onOpen: (Int) -> Unit) {
         ) {
             itemsIndexed(assets, key = { _, a -> a.id }) { index, asset ->
                 Card(
-                    onClick = { onOpen(index) },
+                    onClick = { returnFocus.remember(asset.id); onOpen(index) },
                     border = CardFocus.border(),
                     scale = CardFocus.scale(),
-                    modifier = (if (index == 0) Modifier.focusRequester(firstCell) else Modifier)
+                    modifier = returnFocus.modifierFor(asset.id)
+                        .then(if (index == 0) Modifier.focusRequester(firstCell) else Modifier)
                         .aspectRatio(1f),
                 ) {
                     AssetThumbnail(asset, modifier = Modifier.fillMaxSize())
