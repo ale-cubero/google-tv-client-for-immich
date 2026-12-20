@@ -35,12 +35,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -103,6 +105,8 @@ import com.immichtv.ui.common.EmptyState
 import com.immichtv.ui.common.ErrorState
 import com.immichtv.ui.common.LoadingState
 import com.immichtv.ui.common.QrCode
+import com.immichtv.ui.common.ReturnFocus
+import com.immichtv.ui.common.rememberReturnFocus
 import com.immichtv.ui.common.brandButtonColors
 import com.immichtv.ui.i18n.Language
 import com.immichtv.ui.i18n.LocalStrings
@@ -148,6 +152,10 @@ fun HomeScreen(
     // Closing the Settings menu or one of its dialogs returns focus to the Settings button, where
     // the user opened it (otherwise Compose drops it on the first focusable, Timeline).
     val settingsFocus = remember { FocusRequester() }
+    // The tile or button that opened another screen, re-focused when the user comes Back. Kept out
+    // here (not in HomeContent) so it also survives a stale-data reload, as does the scroll position.
+    val returnFocus = rememberReturnFocus()
+    val listState = rememberLazyListState()
     val overlayOpen = showMenu || showAbout || showSlideshowSettings || showAppearance || showLanguage
     var overlayWasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(overlayOpen) {
@@ -190,6 +198,8 @@ fun HomeScreen(
                     loadPlaceThumbnail = viewModel::placeThumbnail,
                     onOpenSettings = { showMenu = true },
                     settingsFocus = settingsFocus,
+                    returnFocus = returnFocus,
+                    listState = listState,
                     onRetry = viewModel::load,
                 )
             }
@@ -249,12 +259,15 @@ private fun HomeContent(
     loadPlaceThumbnail: suspend (String) -> String,
     onOpenSettings: () -> Unit,
     settingsFocus: FocusRequester,
+    returnFocus: ReturnFocus,
+    listState: LazyListState,
     onRetry: () -> Unit,
 ) {
     val isEmpty = data == HomeData()
     val timelineFocus = remember { FocusRequester() }
     val str = LocalStrings.current
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(top = AppDimens.overscanV, bottom = 60.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -277,7 +290,10 @@ private fun HomeContent(
                     Text(str.timeline)
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                SearchBar(onClick = onOpenSearch, modifier = Modifier.width(420.dp))
+                SearchBar(
+                    onClick = { returnFocus.remember("search"); onOpenSearch() },
+                    modifier = returnFocus.modifierFor("search").width(420.dp),
+                )
                 Spacer(modifier = Modifier.weight(1f))
                 ChromeButton(
                     Icons.Filled.Settings,
@@ -301,7 +317,9 @@ private fun HomeContent(
         if (data.memories.isNotEmpty()) item {
             Rail(str.railOnThisDay) {
                 itemsIndexed(data.memories) { _, memory ->
-                    MemoryTile(memory) {
+                    val key = "memory:${memory.id}"
+                    MemoryTile(memory, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
                         openAssets(memory.assets, 0, true)
                         onOpenViewer()
                     }
@@ -314,7 +332,9 @@ private fun HomeContent(
         if (data.recent.isNotEmpty()) item {
             Rail(str.railRecent) {
                 itemsIndexed(data.recent) { index, asset ->
-                    AssetTile(asset) {
+                    val key = "recent:${asset.id}"
+                    AssetTile(asset, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
                         openAssets(data.recent, index, false)
                         onOpenViewer()
                     }
@@ -327,7 +347,11 @@ private fun HomeContent(
         if (data.albums.isNotEmpty()) item {
             Rail(str.railAlbums) {
                 itemsIndexed(data.albums) { _, album ->
-                    AlbumTile(album) { onOpenAlbum(album.id, album.name) }
+                    val key = "album:${album.id}"
+                    AlbumTile(album, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
+                        onOpenAlbum(album.id, album.name)
+                    }
                 }
             }
         } else if (HomeRail.ALBUMS in data.failed) item {
@@ -337,7 +361,11 @@ private fun HomeContent(
         if (data.people.isNotEmpty()) item {
             Rail(str.railPeople) {
                 itemsIndexed(data.people) { _, person ->
-                    PersonTile(person) { onOpenPerson(person.id, person.name) }
+                    val key = "person:${person.id}"
+                    PersonTile(person, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
+                        onOpenPerson(person.id, person.name)
+                    }
                 }
             }
         } else if (HomeRail.PEOPLE in data.failed) item {
@@ -347,7 +375,11 @@ private fun HomeContent(
         if (data.places.isNotEmpty()) item {
             Rail(str.railPlaces) {
                 itemsIndexed(data.places) { _, place ->
-                    PlaceTile(place, loadThumbnail = loadPlaceThumbnail) { onOpenPlace(place.city) }
+                    val key = "place:${place.city}"
+                    PlaceTile(place, loadPlaceThumbnail, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
+                        onOpenPlace(place.city)
+                    }
                 }
             }
         } else if (HomeRail.PLACES in data.failed) item {
@@ -357,7 +389,9 @@ private fun HomeContent(
         if (data.videos.isNotEmpty()) item {
             Rail(str.railVideos) {
                 itemsIndexed(data.videos) { index, asset ->
-                    AssetTile(asset) {
+                    val key = "video:${asset.id}"
+                    AssetTile(asset, returnFocus.modifierFor(key)) {
+                        returnFocus.remember(key)
                         openAssets(data.videos, index, false)
                         onOpenViewer()
                     }
@@ -368,8 +402,11 @@ private fun HomeContent(
         }
     }
 
-    // Deterministic initial focus so the app always opens on the Timeline button.
-    LaunchedEffect(Unit) { runCatching { timelineFocus.requestFocus() } }
+    // Deterministic initial focus so the app always opens on the Timeline button. Home is rebuilt
+    // when the user comes Back from another screen: return to whatever opened it instead.
+    LaunchedEffect(Unit) {
+        if (!returnFocus.restore()) runCatching { timelineFocus.requestFocus() }
+    }
 }
 
 /**
@@ -1076,20 +1113,20 @@ private fun FailedRail(title: String, onRetry: () -> Unit) {
 private val LocalTileScale = staticCompositionLocalOf { HomeTileSize.NORMAL.scale }
 
 @Composable
-private fun AssetTile(asset: Asset, onClick: () -> Unit) {
+private fun AssetTile(asset: Asset, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalTileScale.current
     Card(
         onClick = onClick,
         border = CardFocus.border(),
         scale = CardFocus.scale(),
-        modifier = Modifier.size(180.dp * s),
+        modifier = modifier.size(180.dp * s),
     ) {
         AssetThumbnail(asset, modifier = Modifier.fillMaxSize())
     }
 }
 
 @Composable
-private fun AlbumTile(album: Album, onClick: () -> Unit) {
+private fun AlbumTile(album: Album, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // Overlay style (like Places/Memories): name + count sit over the thumbnail on a gradient,
     // inside the card so they scale with the image and are never covered.
     val s = LocalTileScale.current
@@ -1097,7 +1134,7 @@ private fun AlbumTile(album: Album, onClick: () -> Unit) {
         onClick = onClick,
         border = CardFocus.border(),
         scale = CardFocus.scale(),
-        modifier = Modifier.size(200.dp * s),
+        modifier = modifier.size(200.dp * s),
     ) {
         Box(modifier = Modifier.fillMaxSize().background(AppColors.placeholder)) {
             AsyncImage(
@@ -1133,14 +1170,14 @@ private fun AlbumTile(album: Album, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PersonTile(person: Person, onClick: () -> Unit) {
+private fun PersonTile(person: Person, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // Overlay style (like Places/Memories): name over the avatar on a gradient, inside the card.
     val s = LocalTileScale.current
     Card(
         onClick = onClick,
         border = CardFocus.border(),
         scale = CardFocus.scale(),
-        modifier = Modifier.size(140.dp * s),
+        modifier = modifier.size(140.dp * s),
     ) {
         Box(modifier = Modifier.fillMaxSize().background(AppColors.placeholder)) {
             AsyncImage(
@@ -1173,6 +1210,7 @@ private fun PersonTile(person: Person, onClick: () -> Unit) {
 private fun PlaceTile(
     place: Place,
     loadThumbnail: suspend (String) -> String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     // A labeled location banner (like memories): city name over the representative photo. The label
@@ -1186,7 +1224,7 @@ private fun PlaceTile(
         onClick = onClick,
         border = CardFocus.border(),
         scale = CardFocus.scale(),
-        modifier = Modifier.width(240.dp * s).height(150.dp * s),
+        modifier = modifier.width(240.dp * s).height(150.dp * s),
     ) {
         Box(modifier = Modifier.fillMaxSize().background(AppColors.placeholder)) {
             AsyncImage(
@@ -1227,13 +1265,13 @@ private fun PlaceTile(
 }
 
 @Composable
-private fun MemoryTile(memory: Memory, onClick: () -> Unit) {
+private fun MemoryTile(memory: Memory, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = LocalTileScale.current
     Card(
         onClick = onClick,
         border = CardFocus.border(),
         scale = CardFocus.scale(),
-        modifier = Modifier.width(280.dp * s).height(160.dp * s),
+        modifier = modifier.width(280.dp * s).height(160.dp * s),
     ) {
         Box(modifier = Modifier.fillMaxSize().background(AppColors.placeholder)) {
             memory.assets.firstOrNull()?.let { cover ->
