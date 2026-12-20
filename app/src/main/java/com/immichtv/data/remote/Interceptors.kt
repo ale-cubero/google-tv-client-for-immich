@@ -49,7 +49,7 @@ class HostSelectionInterceptor @Inject constructor(
 }
 
 /**
- * Adds the `x-api-key` header — but ONLY when the request's origin (scheme + host + port) matches
+ * Adds the `x-api-key` header (or, in demo mode, the demo session token) — but ONLY when the request's origin (scheme + host + port) matches
  * the configured Immich server. Registered as a *network* interceptor so it runs per redirect hop:
  * OkHttp does not strip custom headers on cross-host redirects, so an application interceptor would
  * forward the bearer token to any host the server redirects to (e.g. a CDN or a malicious location).
@@ -58,15 +58,25 @@ class HostSelectionInterceptor @Inject constructor(
 @Singleton
 class AuthInterceptor @Inject constructor(
     private val settings: SettingsRepository,
+    private val demoSession: DemoSession,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val apiKey = settings.snapshot.apiKey
-        val base = settings.snapshot.baseUrl.toHttpUrlOrNull()
-        if (apiKey.isBlank() || base == null || !request.url.isSameOrigin(base)) {
+        val s = settings.snapshot
+        val base = s.baseUrl.toHttpUrlOrNull()
+        if (base == null || !request.url.isSameOrigin(base)) {
             return chain.proceed(request)
         }
-        return chain.proceed(request.newBuilder().header("x-api-key", apiKey).build())
+        // Demo mode: send the demo session token instead of an API key (none for the login call).
+        if (s.demoMode) {
+            val token = demoSession.token
+            if (token.isBlank() || request.url.encodedPath == DemoServer.LOGIN_PATH) {
+                return chain.proceed(request)
+            }
+            return chain.proceed(request.newBuilder().header(DemoServer.TOKEN_HEADER, token).build())
+        }
+        if (s.apiKey.isBlank()) return chain.proceed(request)
+        return chain.proceed(request.newBuilder().header("x-api-key", s.apiKey).build())
     }
 
     private fun HttpUrl.isSameOrigin(other: HttpUrl): Boolean =

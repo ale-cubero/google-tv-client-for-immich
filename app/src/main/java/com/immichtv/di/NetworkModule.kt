@@ -21,6 +21,8 @@ import com.immichtv.BuildConfig
 import com.immichtv.data.prefs.SettingsRepository
 import com.immichtv.data.remote.AuthInterceptor
 import com.immichtv.data.remote.CertPins
+import com.immichtv.data.remote.DemoServer
+import com.immichtv.data.remote.DemoSession
 import com.immichtv.data.remote.HostSelectionInterceptor
 import com.immichtv.data.remote.ImmichApi
 import com.immichtv.data.remote.ImmichJson
@@ -62,6 +64,7 @@ object NetworkModule {
         readOnly: ReadOnlyInterceptor,
         hostSelection: HostSelectionInterceptor,
         auth: AuthInterceptor,
+        demoSession: DemoSession,
         settings: SettingsRepository,
     ): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
@@ -71,12 +74,14 @@ object NetworkModule {
                 HttpLoggingInterceptor.Level.NONE
             }
             redactHeader("x-api-key") // never log the credential even if the level is raised
+            redactHeader(DemoServer.TOKEN_HEADER)
         }
         return OkHttpClient.Builder()
             .addInterceptor(readOnly)      // veto any non-read request before anything else (read-only app)
             .addInterceptor(hostSelection) // application: rewrite placeholder host to the real server
             .addNetworkInterceptor(auth)   // network: attach the key only to the configured origin, per hop
             .addInterceptor(logging)
+            .authenticator(demoSession)    // demo mode only: log in again on 401 (demo resets) and retry
             .applyCertificatePinning(settings) // user-trusted cert for self-hosted servers; never a blanket bypass
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
