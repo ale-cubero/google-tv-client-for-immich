@@ -32,7 +32,7 @@ This app picks per video: landscape and upright videos keep full HDR, and only r
 **To join:**
 
 1. Join the [immich-tv-testers Google Group](https://groups.google.com/g/immich-tv-testers) with that Google account.
-2. Open the **test opt-in link** _(coming soon)_ and choose **Become a tester**. <!-- TODO: link the Play closed-testing opt-in URL here -->
+2. Open the [test opt-in link](https://play.google.com/apps/testing/com.immichtv) on a phone or computer and choose **Become a tester**.
 3. Install **TV client for Immich** from Google Play on your TV.
 4. Open it. If you have an Immich server, create an API key and connect (see [steps 3 and 4](#3-create-an-api-key-in-immich)). If not, press **↓** four times to highlight **Try the demo**, then **OK**.
 
