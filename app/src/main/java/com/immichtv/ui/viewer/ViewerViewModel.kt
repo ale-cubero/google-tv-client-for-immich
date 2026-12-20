@@ -20,6 +20,7 @@ package com.immichtv.ui.viewer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.immichtv.data.ImmichRepository
+import com.immichtv.data.VideoCache
 import com.immichtv.data.ViewerQueue
 import com.immichtv.data.prefs.SettingsRepository
 import com.immichtv.domain.Asset
@@ -35,7 +36,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 import javax.inject.Inject
 
 /** How close to the list edge the pager may get before the adjacent month is loaded. */
@@ -48,8 +48,8 @@ sealed interface ViewerUiState {
 
 /**
  * Full-screen viewer over whatever asset list the opening screen put in [ViewerQueue]. Exposes the
- * shared [OkHttpClient] so ExoPlayer's data source carries the same `x-api-key` header, and loads
- * rich EXIF/people detail lazily for the metadata panel.
+ * [VideoCache], whose ExoPlayer data source uses the shared OkHttp client (same `x-api-key` header)
+ * behind a disk cache, and loads rich EXIF/people detail lazily for the metadata panel.
  *
  * When opened from the timeline it also carries [com.immichtv.data.TimelineNav] context: as the
  * pager nears either end of [assets], the adjacent month bucket is fetched and appended/prepended,
@@ -59,7 +59,7 @@ sealed interface ViewerUiState {
 @HiltViewModel
 class ViewerViewModel @Inject constructor(
     private val queue: ViewerQueue,
-    val okHttpClient: OkHttpClient,
+    val videoCache: VideoCache,
     private val repository: ImmichRepository,
     settings: SettingsRepository,
 ) : ViewModel() {

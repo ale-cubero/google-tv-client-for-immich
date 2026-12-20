@@ -25,6 +25,7 @@ import coil3.SingletonImageLoader
 import coil3.PlatformContext
 import com.immichtv.BuildConfig
 import com.immichtv.data.ImmichRepository
+import com.immichtv.data.VideoCache
 import com.immichtv.data.ViewerQueue
 import com.immichtv.data.prefs.SettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -77,6 +78,7 @@ class HomeViewModel @Inject constructor(
     private val repository: ImmichRepository,
     private val viewerQueue: ViewerQueue,
     private val settings: SettingsRepository,
+    private val videoCache: VideoCache,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
@@ -206,9 +208,9 @@ class HomeViewModel @Inject constructor(
         placeThumbs[city] ?: repository.getPlaceThumbnail(city).also { placeThumbs[city] = it }
 
     /**
-     * Clear stored server URL + API key AND all cached media (Coil memory + disk cache), so
-     * thumbnails/previews of the library don't outlive the session on disk. Then [onDone]
-     * navigates back to setup.
+     * Clear stored server URL + API key AND all cached media (Coil memory + disk cache, and the
+     * video cache), so thumbnails, previews and videos of the library don't outlive the session on
+     * disk. Then [onDone] navigates back to setup.
      */
     fun logout(onDone: () -> Unit) {
         viewModelScope.launch {
@@ -220,6 +222,7 @@ class HomeViewModel @Inject constructor(
                     loader.memoryCache?.clear()
                     loader.diskCache?.clear()
                 }
+                runCatching { videoCache.clear() }
             }
             onDone()
         }

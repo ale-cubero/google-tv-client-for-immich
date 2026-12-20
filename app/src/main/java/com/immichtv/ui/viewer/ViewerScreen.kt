@@ -81,7 +81,6 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
@@ -150,7 +149,8 @@ private fun ViewerContent(
 private fun rememberExoPlayer(viewModel: ViewerViewModel): ExoPlayer {
     val context = LocalContext.current
     val player = remember {
-        val dataSourceFactory = OkHttpDataSource.Factory(viewModel.okHttpClient)
+        // Cache-backed, so a looping video replays from disk instead of downloading again.
+        val dataSourceFactory = viewModel.videoCache.dataSourceFactory()
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(dataSourceFactory))
             .build()
