@@ -102,6 +102,9 @@ interface Strings {
     val certCancel: String
     val setupConnect: String
     val setupValidating: String
+    val setupTryDemo: String
+    val setupDemoHint: String
+    val setupDemoFailed: String
     val setupErrorHttps: String
     val setupErrorBoth: String
 
@@ -244,6 +247,9 @@ object En : Strings {
     override val certCancel = "Don't trust"
     override val setupConnect = "Connect"
     override val setupValidating = "Validating…"
+    override val setupTryDemo = "Try the demo"
+    override val setupDemoHint = "No Immich server? Try the app with Immich's public demo server."
+    override val setupDemoFailed = "Couldn't sign in to the Immich demo server. Try again later."
     override val setupErrorHttps =
         "Only https:// servers are supported unless you allow unencrypted connections below"
     override val setupErrorBoth = "Enter both a server URL and an API key"
@@ -390,6 +396,9 @@ object Es : Strings {
     override val certCancel = "No confiar"
     override val setupConnect = "Conectar"
     override val setupValidating = "Validando…"
+    override val setupTryDemo = "Probar la demo"
+    override val setupDemoHint = "¿No tienes servidor Immich? Prueba la app con el servidor demo público de Immich."
+    override val setupDemoFailed = "No se pudo iniciar sesión en el servidor demo de Immich. Inténtalo más tarde."
     override val setupErrorHttps =
         "Solo se admiten servidores https:// a menos que permitas conexiones sin cifrar más abajo"
     override val setupErrorBoth = "Introduce la URL del servidor y la clave API"
@@ -537,6 +546,9 @@ object Pt : Strings {
     override val certCancel = "Não confiar"
     override val setupConnect = "Conectar"
     override val setupValidating = "Validando…"
+    override val setupTryDemo = "Experimentar a demo"
+    override val setupDemoHint = "Não tem um servidor Immich? Experimente o app com o servidor demo público do Immich."
+    override val setupDemoFailed = "Não foi possível entrar no servidor demo do Immich. Tente novamente mais tarde."
     override val setupErrorHttps =
         "Só há suporte para servidores https:// a menos que você permita conexões sem criptografia abaixo"
     override val setupErrorBoth = "Informe a URL do servidor e a chave de API"
@@ -684,6 +696,9 @@ object It : Strings {
     override val certCancel = "Non considerare attendibile"
     override val setupConnect = "Connetti"
     override val setupValidating = "Convalida…"
+    override val setupTryDemo = "Prova la demo"
+    override val setupDemoHint = "Non hai un server Immich? Prova l'app con il server demo pubblico di Immich."
+    override val setupDemoFailed = "Impossibile accedere al server demo di Immich. Riprova più tardi."
     override val setupErrorHttps =
         "Sono supportati solo server https:// a meno che tu non consenta connessioni non criptate qui sotto"
     override val setupErrorBoth = "Inserisci sia l'URL del server sia la chiave API"
