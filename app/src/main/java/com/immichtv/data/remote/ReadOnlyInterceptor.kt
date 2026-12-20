@@ -17,6 +17,7 @@
  */
 package com.immichtv.data.remote
 
+import com.immichtv.data.prefs.SettingsRepository
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.io.IOException
@@ -29,16 +30,27 @@ import javax.inject.Singleton
  * state. Only `GET`/`HEAD` are allowed, plus a tiny allowlist of Immich endpoints that use `POST`
  * but are non-mutating reads (token validation and metadata search).
  *
+ * One exception, for the public Immich demo server only: in demo mode the app may POST
+ * `/api/auth/login` to `https://demo.immich.app` with the public demo login (see [DemoSession]).
+ * Logging in creates a session on the demo server but changes no photos or settings, and it is
+ * never allowed against any other server.
+ *
  * Registered as the FIRST application interceptor, so it vetoes any request — from the repository,
  * Coil, or ExoPlayer, now or in the future — before it reaches the network. A blocked call fails
  * loudly rather than silently writing.
  */
 @Singleton
-class ReadOnlyInterceptor @Inject constructor() : Interceptor {
+class ReadOnlyInterceptor @Inject constructor(
+    private val settings: SettingsRepository,
+) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (!isReadOnly(request.method, request.url.encodedPath)) {
+        // HostSelectionInterceptor (next) sends every request to the configured server, so that
+        // server — not the placeholder host on this request — decides whether demo login applies.
+        val s = settings.snapshot
+        val demo = s.demoMode && DemoServer.isDemoBase(s.baseUrl)
+        if (!isReadOnly(request.method, request.url.encodedPath, demoLoginAllowed = demo)) {
             throw IOException("Read-only app: blocked ${request.method} ${request.url.encodedPath}")
         }
         return chain.proceed(request)
@@ -53,15 +65,20 @@ class ReadOnlyInterceptor @Inject constructor() : Interceptor {
             "/api/search/smart",
         )
 
-        /** True only for requests that cannot mutate server state. */
-        fun isReadOnly(method: String, path: String): Boolean = when (method.uppercase()) {
+        /**
+         * True only for requests that cannot mutate server state. [demoLoginAllowed] is true only
+         * when the target is the public demo server in demo mode; it permits exactly
+         * `POST /api/auth/login` (no reverse-proxy prefix: the demo has none).
+         */
+        fun isReadOnly(method: String, path: String, demoLoginAllowed: Boolean = false): Boolean = when (method.uppercase()) {
             "GET", "HEAD" -> true
             // Anchored match: the allowlisted path must be the ENTIRE path after an optional
             // reverse-proxy prefix (i.e. from the FIRST "/api/" onward) — a plain endsWith could
             // be fooled by a crafted path embedding the suffix after a write route.
             "POST" -> {
                 val apiPath = path.substring(path.indexOf("/api/").coerceAtLeast(0))
-                READ_ONLY_POST_PATHS.any { apiPath == it }
+                READ_ONLY_POST_PATHS.any { apiPath == it } ||
+                    (demoLoginAllowed && path == DemoServer.LOGIN_PATH)
             }
             else -> false // PUT, PATCH, DELETE, and any other write verb
         }
