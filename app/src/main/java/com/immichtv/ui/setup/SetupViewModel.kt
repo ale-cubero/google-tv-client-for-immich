@@ -111,6 +111,9 @@ class SetupViewModel @Inject constructor(
                     onConfigured()
                 },
                 onFailure = { e ->
+                    // Don't leave the app pointed at a server that just failed: Back from here
+                    // must return to the previous, working one.
+                    settings.discardStaged()
                     // The platform rejected the server's certificate (self-signed, private CA, or a
                     // name it doesn't cover): show that certificate and let the user decide.
                     val prompt = if (e is SSLException) certPromptFor(normalized) else null
@@ -124,6 +127,11 @@ class SetupViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    override fun onCleared() {
+        // Setup left (Back) while a check was still running: the staged settings were never saved.
+        settings.discardStaged()
     }
 
     /**
@@ -145,6 +153,7 @@ class SetupViewModel @Inject constructor(
                     onConfigured()
                 },
                 onFailure = {
+                    settings.discardStaged()
                     _state.update { it.copy(validating = false, error = settings.currentStrings().setupDemoFailed) }
                 },
             )
