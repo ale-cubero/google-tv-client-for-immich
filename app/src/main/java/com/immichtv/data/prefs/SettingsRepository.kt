@@ -77,6 +77,13 @@ class SettingsRepository @Inject constructor(
     var snapshot: ServerSettings = ServerSettings()
         private set
 
+    /**
+     * The last persisted settings. [snapshot] can hold staged, not-yet-validated settings; this is
+     * what it goes back to when they're abandoned (failed validation, or setup left with Back).
+     */
+    @Volatile
+    private var persisted: ServerSettings = ServerSettings()
+
     /** Latest UI language, readable synchronously from the repository (locale-aware formatting). */
     @Volatile
     var languageSnapshot: Language = Language.ENGLISH
@@ -90,16 +97,22 @@ class SettingsRepository @Inject constructor(
     init {
         // Seed synchronously so the very first request has credentials.
         val seeded = runBlocking { dataStore.data.first() }
-        snapshot = seeded.toSettings()
+        persisted = seeded.toSettings()
+        snapshot = persisted
         languageSnapshot = Language.fromTag(seeded[keyLanguage])
         // Keep the snapshots fresh on every change.
-        scope.launch { settings.collect { snapshot = it } }
+        scope.launch { settings.collect { persisted = it; snapshot = it } }
         scope.launch { language.collect { languageSnapshot = it } }
     }
 
     /** Update the in-memory snapshot only — used to validate entered creds before persisting. */
     fun stageForValidation(settings: ServerSettings) {
         snapshot = settings
+    }
+
+    /** Drop staged settings and go back to the persisted ones (no-op when nothing is staged). */
+    fun discardStaged() {
+        snapshot = persisted
     }
 
     val slideshowPrefs: Flow<SlideshowPrefs> = dataStore.data.map {
@@ -162,7 +175,8 @@ class SettingsRepository @Inject constructor(
     /** Wipe all persisted server settings (logout) and reset the in-memory snapshot. */
     suspend fun clear() {
         dataStore.edit { it.clear() }
-        snapshot = ServerSettings()
+        persisted = ServerSettings()
+        snapshot = persisted
     }
 
     suspend fun save(settings: ServerSettings) {
@@ -173,6 +187,7 @@ class SettingsRepository @Inject constructor(
             it[keyPinnedCert] = settings.pinnedCertSha256
             it.remove(keyLegacyInsecure)
         }
+        persisted = settings
         snapshot = settings
     }
 
