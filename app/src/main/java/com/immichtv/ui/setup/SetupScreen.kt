@@ -138,14 +138,31 @@ fun SetupScreen(
                 onToggle = { viewModel.onAllowHttpChange(!state.allowHttp) },
             )
 
-            Button(
-                onClick = { viewModel.validateAndSave(onConfigured) },
-                enabled = !state.validating,
-                colors = brandButtonColors(),
-                modifier = Modifier.focusRequester(connectFocus),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (state.validating) str.setupValidating else str.setupConnect)
+                Button(
+                    onClick = { viewModel.validateAndSave(onConfigured) },
+                    enabled = !state.validating,
+                    colors = brandButtonColors(),
+                    modifier = Modifier.focusRequester(connectFocus),
+                ) {
+                    Text(if (state.validating) str.setupValidating else str.setupConnect)
+                }
+                // No server of your own (or reviewing the app): use Immich's public demo.
+                OutlinedButton(
+                    onClick = { viewModel.tryDemo(onConfigured) },
+                    enabled = !state.validating,
+                ) {
+                    Text(str.setupTryDemo)
+                }
             }
+            Text(
+                text = str.setupDemoHint,
+                color = AppColors.textSecondary,
+                style = MaterialTheme.typography.bodySmall,
+            )
 
             state.error?.let { error ->
                 Text(
