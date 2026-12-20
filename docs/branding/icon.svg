@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <!-- TV client for Immich app icon: a widescreen TV on two legs showing the app's Home screen, with a camera badge. Background #FAF8FF; colors blue #1E83F7, red #FA2921, pink #ED79B5, yellow #FFB400, green #18C249. -->
+  <!-- TV client for Immich app icon: a widescreen TV on two legs showing the app's Home screen, with a black camera badge; light theme. Background #FAF8FF; colors blue #1E83F7, red #FA2921, pink #ED79B5, yellow #FFB400, green #18C249. -->
   <path fill="#FAF8FF" d="M0,0h108v108h-108z"/>
   <path fill="none" stroke="#1E83F7" stroke-width="5" stroke-linecap="round" d="M25.5,70L18,85M82.5,70L90,85"/>
   <path fill="#1E83F7" d="M16,19h76a6,6 0 0 1 6,6v42a6,6 0 0 1 -6,6h-76a6,6 0 0 1 -6,-6v-42a6,6 0 0 1 6,-6z"/>
-  <path fill="#101418" d="M17,23h74a3,3 0 0 1 3,3v40a3,3 0 0 1 -3,3h-74a3,3 0 0 1 -3,-3v-40a3,3 0 0 1 3,-3z"/>
+  <path fill="#FFFFFF" d="M17,23h74a3,3 0 0 1 3,3v40a3,3 0 0 1 -3,3h-74a3,3 0 0 1 -3,-3v-40a3,3 0 0 1 3,-3z"/>
   <clipPath id="c1"><path d="M17,23h74a3,3 0 0 1 3,3v40a3,3 0 0 1 -3,3h-74a3,3 0 0 1 -3,-3v-40a3,3 0 0 1 3,-3z"/></clipPath>
   <g clip-path="url(#c1)">
-    <path fill="#E6E9EE" d="M21.1,27h6.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-6.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
-    <path fill="none" stroke="#5A6270" stroke-width="0.8" d="M36.1,27h35.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-35.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
-    <path fill="none" stroke="#5A6270" stroke-width="0.8" d="M82.1,27h5.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-5.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
-    <path fill="none" stroke="#FFFFFF" stroke-width="1" d="M20.6,35.4h17.8a2.2,2.2 0 0 1 2.2,2.2v8.8a2.2,2.2 0 0 1 -2.2,2.2h-17.8a2.2,2.2 0 0 1 -2.2,-2.2v-8.8a2.2,2.2 0 0 1 2.2,-2.2z"/>
+    <path fill="#0A0A0A" d="M21.1,27h6.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-6.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
+    <path fill="none" stroke="#B4BACB" stroke-width="0.8" d="M36.1,27h35.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-35.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
+    <path fill="none" stroke="#B4BACB" stroke-width="0.8" d="M82.1,27h5.8a2.1,2.1 0 0 1 2.1,2.1v0a2.1,2.1 0 0 1 -2.1,2.1h-5.8a2.1,2.1 0 0 1 -2.1,-2.1v-0a2.1,2.1 0 0 1 2.1,-2.1z"/>
+    <path fill="none" stroke="#0A0A0A" stroke-width="1" d="M20.6,35.4h17.8a2.2,2.2 0 0 1 2.2,2.2v8.8a2.2,2.2 0 0 1 -2.2,2.2h-17.8a2.2,2.2 0 0 1 -2.2,-2.2v-8.8a2.2,2.2 0 0 1 2.2,-2.2z"/>
     <clipPath id="c2"><path d="M21.1,36.5h16.8a1.6,1.6 0 0 1 1.6,1.6v7.8a1.6,1.6 0 0 1 -1.6,1.6h-16.8a1.6,1.6 0 0 1 -1.6,-1.6v-7.8a1.6,1.6 0 0 1 1.6,-1.6z"/></clipPath>
     <g clip-path="url(#c2)">
       <path fill="#1E83F7" d="M21.1,36.5h16.8a1.6,1.6 0 0 1 1.6,1.6v7.8a1.6,1.6 0 0 1 -1.6,1.6h-16.8a1.6,1.6 0 0 1 -1.6,-1.6v-7.8a1.6,1.6 0 0 1 1.6,-1.6z"/>
@@ -62,9 +62,9 @@
     <path fill="#1E83F7" stroke="#1E83F7" stroke-width="5.2" stroke-linejoin="round" d="M48,32.2h12a2,2 0 0 1 2,2v3a2,2 0 0 1 -2,2h-12a2,2 0 0 1 -2,-2v-3a2,2 0 0 1 2,-2z"/>
     <path fill="#1E83F7" stroke="#1E83F7" stroke-width="5.2" stroke-linejoin="round" d="M38.5,34.2h4a1.5,1.5 0 0 1 1.5,1.5v1a1.5,1.5 0 0 1 -1.5,1.5h-4a1.5,1.5 0 0 1 -1.5,-1.5v-1a1.5,1.5 0 0 1 1.5,-1.5z"/>
     <path fill="#1E83F7" stroke="#1E83F7" stroke-width="5.2" stroke-linejoin="round" d="M38.8,37.2h30.4a4.8,4.8 0 0 1 4.8,4.8v16a4.8,4.8 0 0 1 -4.8,4.8h-30.4a4.8,4.8 0 0 1 -4.8,-4.8v-16a4.8,4.8 0 0 1 4.8,-4.8z"/>
-    <path fill="#FFFFFF" d="M48,32.2h12a2,2 0 0 1 2,2v3a2,2 0 0 1 -2,2h-12a2,2 0 0 1 -2,-2v-3a2,2 0 0 1 2,-2z"/>
+    <path fill="#0A0A0A" d="M48,32.2h12a2,2 0 0 1 2,2v3a2,2 0 0 1 -2,2h-12a2,2 0 0 1 -2,-2v-3a2,2 0 0 1 2,-2z"/>
     <path fill="#FA2921" d="M38.5,34.2h4a1.5,1.5 0 0 1 1.5,1.5v1a1.5,1.5 0 0 1 -1.5,1.5h-4a1.5,1.5 0 0 1 -1.5,-1.5v-1a1.5,1.5 0 0 1 1.5,-1.5z"/>
-    <path fill="#FFFFFF" d="M38.8,37.2h30.4a4.8,4.8 0 0 1 4.8,4.8v16a4.8,4.8 0 0 1 -4.8,4.8h-30.4a4.8,4.8 0 0 1 -4.8,-4.8v-16a4.8,4.8 0 0 1 4.8,-4.8z"/>
+    <path fill="#0A0A0A" d="M38.8,37.2h30.4a4.8,4.8 0 0 1 4.8,4.8v16a4.8,4.8 0 0 1 -4.8,4.8h-30.4a4.8,4.8 0 0 1 -4.8,-4.8v-16a4.8,4.8 0 0 1 4.8,-4.8z"/>
     <path fill="#101418" d="M43.584,50.512a10.416,10.416 0 1 0 20.832,0a10.416,10.416 0 1 0 -20.832,0z"/>
     <path fill="none" stroke="#FA2921" stroke-width="3.318" stroke-linecap="round" d="M54.659,42.984A7.557,7.557 0 0 1 60.956,47.559"/>
     <path fill="none" stroke="#FFB400" stroke-width="3.318" stroke-linecap="round" d="M61.363,48.812A7.557,7.557 0 0 1 58.958,56.215"/>
