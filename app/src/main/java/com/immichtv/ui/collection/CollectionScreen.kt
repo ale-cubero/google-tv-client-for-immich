@@ -49,6 +49,7 @@ import com.immichtv.ui.common.CardFocus
 import com.immichtv.ui.common.EmptyState
 import com.immichtv.ui.common.ErrorState
 import com.immichtv.ui.common.LoadingState
+import com.immichtv.ui.common.rememberReturnFocus
 import com.immichtv.domain.Asset
 import com.immichtv.ui.theme.screenBackground
 
@@ -93,6 +94,7 @@ fun CollectionScreen(
 private fun CollectionGrid(title: String, assets: List<Asset>, onOpen: (Int) -> Unit) {
     val gridState = rememberLazyGridState()
     val firstCell = remember { FocusRequester() }
+    val returnFocus = rememberReturnFocus()
     val str = com.immichtv.ui.i18n.LocalStrings.current
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -113,15 +115,17 @@ private fun CollectionGrid(title: String, assets: List<Asset>, onOpen: (Int) -> 
             itemsIndexed(assets, key = { _, a -> a.id }) { index, asset ->
                 Cell(
                     asset = asset,
-                    onClick = { onOpen(index) },
-                    modifier = if (index == 0) Modifier.focusRequester(firstCell) else Modifier,
+                    onClick = { returnFocus.remember(asset.id); onOpen(index) },
+                    modifier = returnFocus.modifierFor(asset.id)
+                        .then(if (index == 0) Modifier.focusRequester(firstCell) else Modifier),
                 )
             }
         }
     }
 
     LaunchedEffect(assets.isNotEmpty()) {
-        if (assets.isNotEmpty()) runCatching { firstCell.requestFocus() }
+        // Back from the viewer the grid is rebuilt: return to the opened cell, not the first one.
+        if (assets.isNotEmpty() && !returnFocus.restore()) runCatching { firstCell.requestFocus() }
     }
 }
 
