@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/branding/icon-rounded.svg" width="128" height="128" alt="TV client for Immich icon">
+  <img src="docs/branding/icon-rounded.png" width="128" height="128" alt="TV client for Immich icon">
 </p>
 
 <h1 align="center">TV client for Immich</h1>
