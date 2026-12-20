@@ -9,7 +9,7 @@ A native **Google TV / Android TV** app for browsing your self-hosted [Immich](h
 > Unofficial, sideloaded app (not on the Play Store yet). Not affiliated with the Immich project.
 
 > [!NOTE]
-> **Coming to Google Play — testers wanted.** Before a new app can be published, Google requires 12 people to test it for 14 days. If you have a Google TV or Android TV and an Immich server, and you'd like to help, [open an issue](https://github.com/ale-cubero/google-tv-client-for-immich/issues/new?title=I%27d%20like%20to%20test%20the%20Play%20Store%20version) and I'll reply with how to join. Please don't post your email address in the issue.
+> **Coming to Google Play — testers wanted.** Before a new app can be published, Google requires 12 people to test it for 14 days. If you have a Google TV or Android TV and would like to help, join the [immich-tv-testers Google Group](https://groups.google.com/g/immich-tv-testers): its members get access to the test version on Google Play. You don't need your own Immich server, because the app can sign in to Immich's public demo.
 
 ![Home screen](docs/screenshots/home.png)
 
@@ -40,7 +40,8 @@ This app picks per video: landscape and upright videos keep full HDR, and only r
   - English, Spanish, Portuguese or Italian
 - **Browse your whole library** — an "On this day" memories row, Recent, Albums, People, Places and Videos, plus a month-by-month timeline of everything.
 - **Smart search** — search by what's *in* the photo ("beach", "birthday cake", "dog"), using your Immich server's smart search.
-- **Photo & video viewer** — full-screen, hardware-decoded playback, and Motion Photos (Samsung / Apple / Google live photos).
+- **Photo & video viewer** — full-screen, hardware-decoded playback, and Motion Photos (Samsung / Apple / Google live photos). Looping videos are cached on the device, so they aren't downloaded again on every loop.
+- **Try it without a server** — **Try the demo** on the sign-in screen opens Immich's public demo library.
 - **Slideshow & screensaver** — start a slideshow from any photo, or use the app as your TV's screensaver.
 
 ## Install on your Google TV
@@ -48,7 +49,7 @@ This app picks per video: landscape and upright videos keep full HDR, and only r
 You'll need:
 
 - A **Google TV or Android TV** device running Android 8.0 or newer (developed on a Google TV Streamer 4K).
-- An **Immich server** the TV can reach — Immich **v4.x** (needs app version 1.52 or later) or **v3.x**.
+- An **Immich server** the TV can reach — Immich **v4.x** (needs app version 1.52 or later) or **v3.x**. To just try the app, you can skip this and use **Try the demo** instead (app version 1.54 or later).
 - A **computer on the same network** with Android's free [platform-tools](https://developer.android.com/tools/releases/platform-tools) installed (this provides the `adb` command).
 - The app's **APK file** — download `immich-tv-<version>.apk` from the [latest release](https://github.com/ale-cubero/google-tv-client-for-immich/releases/latest).
 
@@ -85,7 +86,9 @@ Open the app, then enter:
 - **Server URL** — the address you use for Immich in a browser, e.g. `https://photos.example.com`.
 - **API key** — the key from step 3.
 
-Choose **Connect**. You can change these later under **Settings → Change server**.
+To type in a field, highlight it and press **OK**: the on-screen keyboard opens, and **Back** closes it. Then choose **Connect**. You can change these later under **Settings → Change server**.
+
+> **No Immich server?** Press **↓** until **Try the demo** is highlighted (four presses from the top), then **OK**. The app signs in to Immich's public demo server ([demo.immich.app](https://demo.immich.app)), which needs no account or API key. The demo library is shared and reset every few hours.
 
 > **Self-signed certificate?** When you connect, the app shows the server's certificate and its SHA-256 fingerprint. Choose **Trust and connect** only if the fingerprint matches your server. The app then accepts that exact certificate, from that server only.
 >
@@ -96,6 +99,7 @@ Choose **Connect**. You can change these later under **Settings → Change serve
 | Where | Button | What it does |
 | --- | --- | --- |
 | Everywhere | D-pad / **OK** / **Back** | Move, open, go back |
+| Setup | **OK** on a text field | Opens the on-screen keyboard; **Back** closes it |
 | Timeline | **←** from the left-most column | Jump to the year rail; **↑/↓** scrubs through years, **←** returns to the photos |
 | Viewer | **← / →** | Previous / next photo or video (opened from the timeline, it continues across months) |
 | Viewer (video) | **Hold ← / →** | Seek backward / forward |
