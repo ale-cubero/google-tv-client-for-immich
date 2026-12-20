@@ -23,8 +23,8 @@ android {
         applicationId = "com.immichtv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 56
-        versionName = "1.54"
+        versionCode = 57
+        versionName = "1.55"
     }
 
     signingConfigs {
