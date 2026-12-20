@@ -81,6 +81,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
 
+    // Aligns the kotlin-stdlib-jdk7/jdk8 shims with our Kotlin version. Needed since Gradle
+    // 8.14.4, whose resolver otherwise fails on the stale stdlib-jdk7:1.8.0 constraint
+    // ("Corrupt serialized resolution result"). Changes no shipped library version.
+    implementation(platform(libs.kotlin.bom))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
