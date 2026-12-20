@@ -23,6 +23,7 @@ import com.immichtv.data.ImmichRepository
 import com.immichtv.data.prefs.SettingsRepository
 import com.immichtv.data.remote.CertPins
 import com.immichtv.data.remote.CertificateProbe
+import com.immichtv.data.remote.DemoServer
 import com.immichtv.domain.ServerSettings
 import com.immichtv.ui.common.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -131,6 +132,32 @@ class SetupViewModel @Inject constructor(
     override fun onCleared() {
         // Setup left (Back) while a check was still running: the staged settings were never saved.
         settings.discardStaged()
+    }
+
+    /**
+     * Sign in to Immich's public demo server with its public login (no API key needed). The first
+     * request gets a 401 and DemoSession logs in, so validating the connection also tests login.
+     */
+    fun tryDemo(onConfigured: () -> Unit) {
+        if (_state.value.validating) return
+        val demo = ServerSettings(baseUrl = DemoServer.BASE_URL, demoMode = true)
+        _state.update {
+            it.copy(url = demo.baseUrl, apiKey = "", allowHttp = false, pinnedCertSha256 = "", validating = true, error = null)
+        }
+        settings.stageForValidation(demo)
+        viewModelScope.launch {
+            repository.validateConnection().fold(
+                onSuccess = {
+                    settings.save(demo)
+                    _state.update { it.copy(validating = false) }
+                    onConfigured()
+                },
+                onFailure = {
+                    settings.discardStaged()
+                    _state.update { it.copy(validating = false, error = settings.currentStrings().setupDemoFailed) }
+                },
+            )
+        }
     }
 
     /** Trust the prompted certificate for this server only, then connect again. */
