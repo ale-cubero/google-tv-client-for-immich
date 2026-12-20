@@ -26,8 +26,11 @@ data class ServerSettings(
     // SHA-256 fingerprint of a server certificate the user explicitly trusted during setup (a
     // self-signed or private-CA certificate). Empty = normal platform validation only.
     val pinnedCertSha256: String = "",
+    // Signed in to Immich's public demo server with its public login instead of an API key
+    // (see DemoSession). Only honoured when baseUrl is exactly https://demo.immich.app.
+    val demoMode: Boolean = false,
 ) {
-    val isConfigured: Boolean get() = baseUrl.isNotBlank() && apiKey.isNotBlank()
+    val isConfigured: Boolean get() = baseUrl.isNotBlank() && (apiKey.isNotBlank() || demoMode)
 }
 
 /** Slideshow preferences (viewer slideshow + screensaver), persisted in DataStore. */

@@ -62,6 +62,7 @@ class SettingsRepository @Inject constructor(
     private val keyApiKey = stringPreferencesKey("api_key")
     private val keyAllowHttp = booleanPreferencesKey("allow_http")
     private val keyPinnedCert = stringPreferencesKey("pinned_cert_sha256")
+    private val keyDemoMode = booleanPreferencesKey("demo_mode")
     // Legacy (≤ v1.46) single "insecure" switch: trusted any certificate AND allowed http://.
     // Read once to keep http:// working for those users; certificates now need explicit pinning.
     private val keyLegacyInsecure = booleanPreferencesKey("allow_insecure")
@@ -182,9 +183,10 @@ class SettingsRepository @Inject constructor(
     suspend fun save(settings: ServerSettings) {
         dataStore.edit {
             it[keyUrl] = settings.baseUrl
-            it[keyApiKey] = KeystoreCrypto.encrypt(settings.apiKey)
+            if (settings.apiKey.isBlank()) it.remove(keyApiKey) else it[keyApiKey] = KeystoreCrypto.encrypt(settings.apiKey)
             it[keyAllowHttp] = settings.allowHttp
             it[keyPinnedCert] = settings.pinnedCertSha256
+            it[keyDemoMode] = settings.demoMode
             it.remove(keyLegacyInsecure)
         }
         persisted = settings
@@ -198,5 +200,6 @@ class SettingsRepository @Inject constructor(
         apiKey = this[keyApiKey]?.let { runCatching { KeystoreCrypto.decrypt(it) }.getOrDefault("") }.orEmpty(),
         allowHttp = this[keyAllowHttp] ?: this[keyLegacyInsecure] ?: false,
         pinnedCertSha256 = this[keyPinnedCert].orEmpty(),
+        demoMode = this[keyDemoMode] ?: false,
     )
 }

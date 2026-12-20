@@ -66,4 +66,22 @@ class ReadOnlyInterceptorTest {
         // and a path with no /api/ segment at all
         assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/search/metadata"))
     }
+
+    @Test
+    fun `demo login is allowed only when the target is the demo server`() {
+        assertTrue(ReadOnlyInterceptor.isReadOnly("POST", "/api/auth/login", demoLoginAllowed = true))
+        // never against any other server
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/api/auth/login"))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/api/auth/login", demoLoginAllowed = false))
+    }
+
+    @Test
+    fun `demo mode allows no other writes`() {
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/immich/api/auth/login", demoLoginAllowed = true))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/api/auth/logout", demoLoginAllowed = true))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/api/api-keys", demoLoginAllowed = true))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("POST", "/api/assets", demoLoginAllowed = true))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("PUT", "/api/auth/login", demoLoginAllowed = true))
+        assertFalse(ReadOnlyInterceptor.isReadOnly("DELETE", "/api/assets/123", demoLoginAllowed = true))
+    }
 }
